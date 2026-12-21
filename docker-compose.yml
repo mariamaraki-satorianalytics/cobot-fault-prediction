@@ -21,5 +21,17 @@ services:
       retries: 5
     restart: unless-stopped
 
+  api:
+    # Serves the model that holds the `champion` alias in the registry above.
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   mlflow-data:

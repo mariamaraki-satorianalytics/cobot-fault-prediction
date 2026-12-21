@@ -49,6 +49,13 @@ class PhysicsFeatures(_Stateless):
         return X.assign(**features)
 
 
+class MeanTemperature(_Stateless):
+    """Only the mean joint temperature, which the heating-rate feature needs."""
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        return X.assign(mean_temperature=X[TEMPERATURES].mean(axis=1))
+
+
 class RollingFeatures(_Stateless):
     """Rolling statistics over the recent past, computed per recording session."""
 

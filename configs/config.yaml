@@ -47,3 +47,14 @@ mlflow:
   tracking_uri: sqlite:///mlflow.db  # relative paths resolve from the project root
   experiment: cobot-fault-prediction
   registered_model_prefix: cobot  # registered models are named cobot-<target>, e.g. cobot-protective-stop
+
+experiments:
+  # Follow-up experiments (cobot-experiments), logged separately from the training runs.
+  experiment: cobot-experiments
+  # The random forest found by cobot-train's search (docs/results.md), reused for every feature set.
+  rf_params: {n_estimators: 200, max_depth: 16, min_samples_leaf: 5, max_features: sqrt}
+  seeds: [0, 1, 2]  # forests per feature set, averaged to remove seed luck
+  bootstrap_resamples: 1000
+  bootstrap_block_s: 60  # contiguous blocks keep the autocorrelation of 1 Hz data
+  min_consecutive_alerts: 2  # an alert must hold this many seconds in a row
+  max_false_alarms_per_hour: 60  # budget for the alarm-rate threshold

@@ -4,7 +4,7 @@ Every training run is tracked in [MLflow](https://mlflow.org/). The tracking ser
 
 ## The server
 
-[`docker-compose.yml`](../docker-compose.yml) defines a single `mlflow` service:
+[`docker-compose.yml`](../docker-compose.yml) defines the `mlflow` service described here and the `api` service described in [`api.md`](api.md):
 
 | Setting | Value | Why |
 |---|---|---|
@@ -13,7 +13,7 @@ Every training run is tracked in [MLflow](https://mlflow.org/). The tracking ser
 | Artifacts | `/mlflow/artifacts`, served through the server | Figures and model files; clients upload over HTTP and need no shared disk |
 | Volume | `mlflow-data` mounted at `/mlflow` | Everything survives `docker compose down` and container restarts |
 | Port | `5000` | The UI and API at http://localhost:5000 |
-| Allowed hosts | `localhost`, `127.0.0.1`, `mlflow` | MLflow rejects unknown `Host` headers; `mlflow` is the service name other containers will use |
+| Allowed hosts | `localhost`, `127.0.0.1`, `mlflow` | MLflow rejects unknown `Host` headers; `mlflow` is the service name the API container uses |
 | Health check | `GET /health` every 10 s | `docker compose ps` shows when the server is ready |
 
 ```bash
@@ -37,13 +37,13 @@ Without `--tracking-uri` (or the `MLFLOW_TRACKING_URI` environment variable), tr
 
 Each target has its own registered model: `cobot-protective-stop` and `cobot-grip-lost`. Every training run adds a new **version**. The **`champion`** alias marks the version that should be served:
 
-- A new version takes `@champion` only if its cross-validation PR-AUC is **at least** the current champion's. The score is stored as a `cv_pr_auc` tag on each version.
+- A new version takes `@champion` only if its cross-validation PR-AUC is **at least** the current champion's. The score is stored as a `cv_pr_auc` tag on each version, and the alert threshold chosen in the same run as an `alert_threshold` tag.
 - Cross-validation, not the test period, decides. The held-out data therefore never influences which model is served, the same rule used to pick the model within a run.
 - Older versions stay in the registry, so rolling back is a matter of moving the alias in the UI.
 
 The logic lives in [`cobot.registry`](../src/cobot/registry.py) and is unit-tested.
 
-Loading the current champion anywhere, for example in the API coming in milestone 4:
+The [prediction API](api.md) loads the protective-stop champion this way. To load it anywhere else:
 
 ```python
 import mlflow

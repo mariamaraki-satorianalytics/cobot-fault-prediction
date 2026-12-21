@@ -64,11 +64,22 @@ class MlflowConfig(BaseModel):
         return self.tracking_uri
 
 
+class ExperimentsConfig(BaseModel):
+    experiment: str
+    rf_params: dict[str, Any]
+    seeds: list[int]
+    bootstrap_resamples: PositiveInt
+    bootstrap_block_s: PositiveInt
+    min_consecutive_alerts: PositiveInt
+    max_false_alarms_per_hour: PositiveFloat
+
+
 class Config(BaseModel):
     data: DataConfig
     features: FeatureConfig
     model: ModelConfig
     mlflow: MlflowConfig
+    experiments: ExperimentsConfig
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> Config:

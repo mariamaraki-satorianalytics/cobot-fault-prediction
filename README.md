@@ -2,13 +2,14 @@
 
 Predicting faults on a UR3 collaborative robot arm from its joint currents, temperatures and speeds, so issues like protective stops and lost grips can be caught before they disrupt operation.
 
+[![CI](https://github.com/mariamaraki-satorianalytics/cobot-fault-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/mariamaraki-satorianalytics/cobot-fault-prediction/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-2a78d6)
 ![uv](https://img.shields.io/badge/packaging-uv-2a78d6)
 ![License: MIT](https://img.shields.io/badge/license-MIT-2a78d6)
 
 An end-to-end machine learning project on real sensor data from an industrial cobot: data cleaning, physics-informed exploratory analysis, time-aware modelling with scikit-learn, experiment tracking with MLflow, and a FastAPI service, all packaged with Docker.
 
-> **Status:** milestones 1–3 of 4 are done. A random forest warns of 33 of 38 protective stops up to 5 s before they happen in a held-out test period (PR-AUC 0.46 vs. 0.12 for chance). See the [results](docs/results.md) and the [roadmap](docs/roadmap.md).
+> **Status:** all four milestones are done. A random forest warns of 33 of 38 protective stops up to 5 s before they happen in a held-out test period (PR-AUC 0.46 vs. 0.12 for chance). See the [results](docs/results.md) and the [roadmap](docs/roadmap.md).
 
 ---
 
@@ -122,15 +123,17 @@ cobot-fault-prediction/
 │   ├── models.py              # registry of candidate classifiers
 │   ├── evaluate.py            # metrics (PR-AUC, event recall, ...) and figures
 │   ├── train.py               # `cobot-train` CLI: CV, tuning, test, MLflow logging
+│   ├── experiments.py         # `cobot-experiments`: ablation, anomaly detection, alert tuning
 │   ├── registry.py            # model versions and the `champion` alias
-│   └── plotting.py            # shared, colour-blind-safe figure style
+│   ├── plotting.py            # shared, colour-blind-safe figure style
+│   └── api/                   # FastAPI service: /health and /predict
 ├── tests/                     # pytest unit tests
-├── docker-compose.yml         # MLflow tracking server + model registry
+├── Dockerfile                 # multi-stage, non-root image of the API
+├── docker-compose.yml         # MLflow tracking server + model registry + the API
+├── .github/workflows/ci.yml   # GitHub Actions: ruff, pytest, docker build
 ├── pyproject.toml / uv.lock   # dependencies (uv)
 └── .pre-commit-config.yaml    # ruff lint + format on every commit
 ```
-
-Coming in milestone 4: a FastAPI app, its `Dockerfile` and compose service, and GitHub Actions CI.
 
 **Design principles:**
 - Reusable logic lives in a small, typed package; notebooks only explore.
@@ -161,7 +164,16 @@ docker compose up -d mlflow                                 # MLflow UI at http:
 uv run cobot-train --tracking-uri http://localhost:5000     # protective stops (add --target grip_lost)
 ```
 
+`uv run cobot-experiments` then runs the follow-up study (feature ablation, anomaly detection, alert tuning; see [`docs/ai-extension.md`](docs/ai-extension.md)).
+
 Each run registers its best model and moves the `champion` alias to it if it beats the current one. Without Docker, leave out `--tracking-uri` and runs go to a local `mlflow.db` instead (`uv run mlflow ui --backend-store-uri sqlite:///mlflow.db` to browse them).
+
+Serve the champion model as an API, then ask it for a prediction (request format and an example in [`docs/api.md`](docs/api.md)):
+
+```bash
+docker compose up -d --build              # MLflow on :5000, the API on :8000
+curl http://localhost:8000/health         # model name and version; docs at http://localhost:8000/docs
+```
 
 Open `notebooks/01_eda.ipynb` in VS Code or Jupyter with the `.venv` kernel to explore the data.
 
@@ -183,6 +195,8 @@ Open `notebooks/01_eda.ipynb` in VS Code or Jupyter with the `.venv` kernel to e
 | [`docs/analysis.md`](docs/analysis.md) | Why the model forecasts stops 5 s ahead instead of classifying the current row, plus the main EDA findings and figures |
 | [`docs/results.md`](docs/results.md) | Modelling method, model comparison, metrics and figures, and limitations |
 | [`docs/mlflow.md`](docs/mlflow.md) | The Dockerised MLflow server, what each run records, and the model registry's `champion` rule |
+| [`docs/ai-extension.md`](docs/ai-extension.md) | Follow-up experiments with bootstrap confidence intervals: do the physics features help, can an unsupervised model spot stops, and can false alarms be cut |
+| [`docs/api.md`](docs/api.md) | The prediction API: endpoints, request and response format, where the alert threshold comes from, and how to run it |
 | [`docs/roadmap.md`](docs/roadmap.md) | The four milestones and their status |
 | [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) | The full exploratory analysis with code |
 
