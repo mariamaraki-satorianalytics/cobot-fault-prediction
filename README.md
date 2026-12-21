@@ -123,6 +123,7 @@ cobot-fault-prediction/
 │   ├── models.py              # registry of candidate classifiers
 │   ├── evaluate.py            # metrics (PR-AUC, event recall, ...) and figures
 │   ├── train.py               # `cobot-train` CLI: CV, tuning, test, MLflow logging
+│   ├── experiments.py         # `cobot-experiments`: ablation, anomaly detection, alert tuning
 │   ├── registry.py            # model versions and the `champion` alias
 │   ├── plotting.py            # shared, colour-blind-safe figure style
 │   └── api/                   # FastAPI service: /health and /predict
@@ -163,6 +164,8 @@ docker compose up -d mlflow                                 # MLflow UI at http:
 uv run cobot-train --tracking-uri http://localhost:5000     # protective stops (add --target grip_lost)
 ```
 
+`uv run cobot-experiments` then runs the follow-up study (feature ablation, anomaly detection, alert tuning; see [`docs/ai-extension.md`](docs/ai-extension.md)).
+
 Each run registers its best model and moves the `champion` alias to it if it beats the current one. Without Docker, leave out `--tracking-uri` and runs go to a local `mlflow.db` instead (`uv run mlflow ui --backend-store-uri sqlite:///mlflow.db` to browse them).
 
 Serve the champion model as an API, then ask it for a prediction (request format and an example in [`docs/api.md`](docs/api.md)):
@@ -192,6 +195,7 @@ Open `notebooks/01_eda.ipynb` in VS Code or Jupyter with the `.venv` kernel to e
 | [`docs/analysis.md`](docs/analysis.md) | Why the model forecasts stops 5 s ahead instead of classifying the current row, plus the main EDA findings and figures |
 | [`docs/results.md`](docs/results.md) | Modelling method, model comparison, metrics and figures, and limitations |
 | [`docs/mlflow.md`](docs/mlflow.md) | The Dockerised MLflow server, what each run records, and the model registry's `champion` rule |
+| [`docs/ai-extension.md`](docs/ai-extension.md) | Follow-up experiments with bootstrap confidence intervals: do the physics features help, can an unsupervised model spot stops, and can false alarms be cut |
 | [`docs/api.md`](docs/api.md) | The prediction API: endpoints, request and response format, where the alert threshold comes from, and how to run it |
 | [`docs/roadmap.md`](docs/roadmap.md) | The four milestones and their status |
 | [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) | The full exploratory analysis with code |

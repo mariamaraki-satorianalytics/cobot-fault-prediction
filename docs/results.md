@@ -69,10 +69,7 @@ As the EDA predicted, grip losses are much harder: the joint and gripper signals
 - **One day, one robot, two sessions.** The model has seen 71 stop events in training. It would need data from more days, programs and payloads before anyone relied on it.
 - **The test period has a higher stop rate** than training (11.9% vs. 5.9% of samples), so absolute PR-AUC values across periods aren't comparable; the lift over the baseline is.
 - **~1 Hz sampling** limits how early and how precisely a precursor can be seen. The controller logs far faster than the published data.
-- **False alarms are the main weakness.** Lowering them is the obvious next step:
-  - smoothing the alert (e.g. requiring 2 consecutive high-risk seconds);
-  - choosing the threshold for a target alarm rate instead of F1;
-  - adding the robot program state, if it were available.
+- **False alarms are the main weakness.** [`ai-extension.md`](ai-extension.md) tried smoothing the alert (2 consecutive high-risk seconds) and choosing the threshold for a target alarm rate instead of F1. Together they halve the false alarms (127 to 61 per hour), at the cost of warning of fewer stops (90% down to 63%). Adding the robot program state, if it were available, is still untried.
 
 ## Reproducing
 
