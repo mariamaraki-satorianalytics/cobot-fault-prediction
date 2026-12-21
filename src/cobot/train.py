@@ -54,10 +54,10 @@ class Dataset:
     test: Split
 
 
-def prepare(cfg: Config, target: str) -> Dataset:
+def prepare(cfg: Config, target: str, features: Pipeline | None = None) -> Dataset:
     """Build features on the full time series, label it, then hold out the latest period."""
     df = read_processed(cfg.data.processed_path)
-    features = make_feature_pipeline(**cfg.features.model_dump())
+    features = features or make_feature_pipeline(**cfg.features.model_dump())
     X_all = features.fit_transform(df)
     labels = make_onset_target(df, target, cfg.model.horizon_s)
 
