@@ -34,7 +34,7 @@ from cobot.features import make_feature_pipeline
 from cobot.labels import event_onsets, make_onset_target
 from cobot.models import build_model
 from cobot.plotting import apply_style, save
-from cobot.registry import CHAMPION, promote_if_better, registered_name
+from cobot.registry import CHAMPION, THRESHOLD_TAG, promote_if_better, registered_name
 
 FIGURES_DIR = PROJECT_ROOT / "docs" / "img"
 
@@ -199,7 +199,9 @@ def main() -> None:
         name = registered_name(cfg.mlflow.registered_model_prefix, args.target)
         version = log_served_model(served, data.raw[["session_id", *SENSORS]].head(20), name)
 
-    promoted = promote_if_better(MlflowClient(), name, version, results[best]["cv"]["pr_auc"])
+    client = MlflowClient()
+    client.set_model_version_tag(name, version, THRESHOLD_TAG, str(results[best]["threshold"]))
+    promoted = promote_if_better(client, name, version, results[best]["cv"]["pr_auc"])
     status = f"is now @{CHAMPION}" if promoted else f"registered; @{CHAMPION} unchanged"
     print(f"Model {name} version {version} {status}")
 

@@ -5,6 +5,8 @@ from mlflow.exceptions import MlflowException
 
 CHAMPION = "champion"
 SCORE_TAG = "cv_pr_auc"
+# The alert threshold chosen on the out-of-fold predictions; the API reads it back with the model.
+THRESHOLD_TAG = "alert_threshold"
 
 
 def registered_name(prefix: str, target: str) -> str:
