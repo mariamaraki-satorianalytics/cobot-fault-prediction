@@ -1,0 +1,17 @@
+# Keep the build context small: the image only needs pyproject.toml, uv.lock, README.md, src/ and configs/.
+.git
+.github
+.venv
+.vscode
+.claude
+.pytest_cache
+.ruff_cache
+**/__pycache__
+data
+docs
+notebooks
+presentation
+tests
+scripts
+mlruns
+mlflow.db
